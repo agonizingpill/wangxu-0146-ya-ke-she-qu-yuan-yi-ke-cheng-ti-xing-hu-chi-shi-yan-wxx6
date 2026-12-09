@@ -121,7 +121,7 @@ from hashlib import sha256
 
 
 def evaluate(conn, body, role):
-    from domain import trial_cards,complaint_counts,workshops,contact_rounds
+    from domain import trial_cards,complaint_counts,workshops,contact_rounds,receipts
     contact = read(body,'contact','code'); at = read(body,'at','int:0:1000000')
     scope = contact_rounds.evaluate(conn,{'code':contact,'at':at},role)
     if scope['status']!='eligible':
@@ -132,15 +132,17 @@ def evaluate(conn, body, role):
         trial = require(conn,'trial_cards',claim['campaign'])
         budget = workshops.evaluate(conn,{'code':trial['workshop'],'at':at},role)
         health = complaint_counts.evaluate(conn,{'trial':trial['code'],'at':at},role)
+        stopped = health['status']=='fused' or receipts.receipt_fused(conn, trial['code'], at)
         if trial['withdrawn'] or claim['withdrawn'] or trial['enabled_until']<=at or budget['status']!='open' or (trial['revision'],budget['workshop_revision']) != (claim['trial_seen'],claim['workshop_seen']):
             return {'status':'silence','reason':'updated_capacity'}
-        return {'status':'already_claimed','claim':claim['code'],'arm':'baseline' if health['status']=='fused' else claim['assigned_arm']}
+        return {'status':'already_claimed','claim':claim['code'],'arm':'baseline' if stopped else claim['assigned_arm']}
     result = trial_cards.evaluate(conn,{'contact':contact,'at':at,'layer':read(body,'layer','code')},role)
     if result['status']!='trial_selected':
         return {'status':'silence','reason':result['reason']}
     trial = require(conn,'trial_cards',result['trial'])
     health = complaint_counts.evaluate(conn,{'trial':trial['code'],'at':at},role)
-    arm = 'baseline' if health['status']=='fused' else result['arm']
+    stopped = health['status']=='fused' or receipts.receipt_fused(conn, trial['code'], at)
+    arm = 'baseline' if stopped else result['arm']
     register(conn,{'code':'C-'+family_round,'family_round':family_round,'contact':contact,'campaign':trial['code'],
                    'assigned_arm':arm,'trial_seen':result['trial_revision'],'workshop_seen':result['workshop_revision'],'issued_at':at},role)
     return {'status':'claimed','claim':'C-'+family_round,'arm':arm,'message':trial[arm]}

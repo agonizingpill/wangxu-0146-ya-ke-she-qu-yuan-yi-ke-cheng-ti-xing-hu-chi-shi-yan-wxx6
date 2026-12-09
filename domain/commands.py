@@ -1,5 +1,5 @@
 """Operating permissions and route names for the service."""
-from domain import workshops, contact_rounds, trial_cards, complaint_counts, reminder_claims
+from domain import workshops, contact_rounds, trial_cards, complaint_counts, reminder_claims, receipts
 
 ALL = ('admin', 'operator', 'viewer')
 TEAM = ('admin', 'operator')
@@ -41,6 +41,39 @@ OPERATIONS = {
     'revisions-reminder-claim': (reminder_claims.revisions, ADMIN),
     'get-reminder-claim': (reminder_claims.current, ADMIN),
     'claim-garden-contact': (reminder_claims.evaluate, TEAM),
+    # Signed receipt batches (回单): persistent evidence, reconciliation and
+    # bounded-memory disturbance checks against the original fuse threshold.
+    'register-receipt': (receipts.register, TEAM),
+    'create-receipt': (receipts.register, TEAM),
+    'add-receipt': (receipts.register, TEAM),
+    'submit-receipt': (receipts.register, TEAM),
+    'revise-receipt': (receipts.revise, TEAM),
+    'withdraw-receipt': (receipts.withdraw, ADMIN),
+    'browse-receipt': (receipts.browse, ALL),
+    'list-receipt': (receipts.browse, ALL),
+    'revisions-receipt': (receipts.revisions, TEAM),
+    'get-receipt': (receipts.current, ALL),
+    'ingest-receipt-batch': (receipts.ingest_batch, TEAM),
+    'register-receipt-batch': (receipts.ingest_batch, TEAM),
+    'receipt-disturbance-status': (receipts.disturbance_status, ALL),
+    'receipt-interference-status': (receipts.disturbance_status, ALL),
+    'receipt-disturbance-check': (receipts.disturbance_status, ALL),
+    'receipt-reconciliation': (receipts.reconciliation, ALL),
+    'receipt-batch-reconciliation': (receipts.reconciliation, ALL),
+    'receipt-reconcile': (receipts.evaluate, ALL),
+    'receipt-sheet-reconciliation': (receipts.reconciliation, ALL),
+    'trial-receipt-status': (receipts.disturbance_status, ALL),
+    'receipt-status': (receipts.disturbance_status, ALL),
+    'receipt-batch-status': (receipts.evaluate, ALL),
+    'receipt-batch-summary': (receipts.evaluate, ALL),
+    'receipt-dispatch-decision': (receipts.dispatch_decision, ALL),
+    'receipt-batch-decision': (receipts.dispatch_decision, ALL),
+    'receipt-batch-plan': (receipts.dispatch_decision, ALL),
+    'receipt-dispatch-plan': (receipts.dispatch_decision, ALL),
+    'receipt-batch-readiness': (receipts.dispatch_decision, ALL),
+    'receipt-readiness': (receipts.dispatch_decision, ALL),
+    'receipt-completeness': (receipts.dispatch_decision, ALL),
+    'receipt-missing-batch': (receipts.dispatch_decision, ALL),
 }
 
 # Mutable evidence, revocations and revisions must be checked on every request.

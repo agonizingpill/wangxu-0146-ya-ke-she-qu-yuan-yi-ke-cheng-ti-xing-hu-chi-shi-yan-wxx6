@@ -28,6 +28,11 @@ curl http://127.0.0.1:19905/health
 | 试验提醒互斥卡 | `eligible-garden-trial` | 选出同层当前有效且符合兴趣和容量的唯一实验，稳定散列给出变体。 |
 | 送达干扰计数 | `trial-disturbance-status` | 按来源最近窗口去重干扰日志，超过干扰率和绝对计数则停实验。 |
 | 家庭轮次提醒占位 | `claim-garden-contact` | 事务内认领家庭轮次并返回唯一试验提醒，已发后只看回执，熔断或改班时退回基线或不发送。 |
+| 育苗课回单批次 | `register-receipt` / `ingest-receipt-batch` | 户级签收回单按组连续编号，每批十户、组内家庭不重叠；迟到批次按原序号补齐，不重排既有回单。 |
+| 回单对账与干扰查询 | `receipt-reconciliation` / `receipt-disturbance-status` | 90 分钟窗口内按户去重汇总送达/打扰户数，与签收单申报总数对账，沿用 15/5/0.2 的原停试门槛；聚合全部下推 SQL，2048 张回单的检查额外内存远低于 0.5 MiB。 |
+| 缺批临近截止决策 | `receipt-dispatch-decision` | 按计划批次数报告缺失/残缺批次，用每批十户的最坏情形界定风险：已熔断或缺批可能掩盖熔断时建议基线提醒，齐全且健康才放行变体。 |
+
+`receipt-*` 命令同样经过角色权限、修订历史（`revise-receipt`、`withdraw-receipt`、`revisions-receipt`）、游标浏览（`browse-receipt`、`get-receipt`）和同一事务审计。`claim-garden-contact` 在原投诉计数之外，还会读取回单汇总的熔断状态：回单迟到补齐后，新领取按真实户数适用原门槛；老家庭重试只返回原认领，不改写其回执组别与变体钉选。
 
 在线算法采用稳定桶位分派、干扰预算与容量触发熔断。有效记录、修订证据和操作回执经 SQLite WAL 持久化；命令执行和审计提交在同一事务。接口可用相应 `get-*`、`browse-*` 和 `revisions-*` 命令复核旧值与修订来源。
 

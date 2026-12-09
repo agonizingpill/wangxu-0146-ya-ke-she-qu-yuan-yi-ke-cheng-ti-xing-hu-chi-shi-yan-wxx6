@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 from domain.commands import OPERATIONS
-from domain import workshops, contact_rounds, trial_cards, complaint_counts, reminder_claims
+from domain import workshops, contact_rounds, trial_cards, complaint_counts, reminder_claims, receipts
 from runtime.errors import BusinessError
 
 DAY = Path(__file__).resolve().parents[1] / "fixtures" / "day.json"
@@ -29,6 +29,8 @@ def seed(conn):
         complaint_counts.register(conn, body, "admin")
     for body in catalog['reminder_claims']:
         reminder_claims.register(conn, body, "admin")
+    for body in catalog.get('receipts', ()):
+        receipts.register(conn, body, "admin")
     conn.execute("INSERT INTO service_metadata(name, value) VALUES ('demo_catalog', 'ready')")
     return result
 
