@@ -1,0 +1,162 @@
+{
+  "catalog": {
+    "workshops": [
+      {
+        "code": "SEED-09",
+        "topic": "seedlings",
+        "start": 600,
+        "close": 540,
+        "places": 8,
+        "enrolled": 5,
+        "waitlisted": 1,
+        "room": "种植观察室"
+      }
+    ],
+    "contact_rounds": [
+      {
+        "code": "H-R8",
+        "family": "H-31",
+        "consent": 1,
+        "round_key": "wk2",
+        "preferred": "seedlings",
+        "last_reminder_at": 100,
+        "quiet_minutes": 120,
+        "channel": "text"
+      },
+      {
+        "code": "H-OTHER",
+        "family": "H-39",
+        "consent": 1,
+        "round_key": "old",
+        "preferred": "seedlings",
+        "last_reminder_at": 80,
+        "quiet_minutes": 120,
+        "channel": "text"
+      }
+    ],
+    "trial_cards": [
+      {
+        "code": "TRIAL-A",
+        "layer": "garden-weekly",
+        "topic": "seedlings",
+        "workshop": "SEED-09",
+        "priority": 2,
+        "variant": "育苗课更新，点击班表",
+        "baseline": "本周课程通告",
+        "enabled_until": 510,
+        "variant_bp": 10000,
+        "salt": "garden-wk2-A"
+      },
+      {
+        "code": "TRIAL-B",
+        "layer": "garden-weekly",
+        "topic": "seedlings",
+        "workshop": "SEED-09",
+        "priority": 3,
+        "variant": "本周课程简介",
+        "baseline": "课程清单",
+        "enabled_until": 510,
+        "variant_bp": 5000,
+        "salt": "garden-wk2-B"
+      }
+    ],
+    "complaint_counts": [
+      {
+        "code": "COUNT-7",
+        "trial": "TRIAL-A",
+        "source": "notifier-A",
+        "clock": 390,
+        "delivered": 20,
+        "duplicate_reports": 1,
+        "blocks": 1
+      }
+    ],
+    "reminder_claims": [
+      {
+        "code": "CLAIM-OLD",
+        "family_round": "34ed1e10a5c5e55fc63977e9ed16",
+        "contact": "H-OTHER",
+        "campaign": "TRIAL-A",
+        "assigned_arm": "baseline",
+        "trial_seen": 1,
+        "workshop_seen": 1,
+        "issued_at": 350
+      }
+    ]
+  },
+  "steps": [
+    [
+      "教务查看当日报名余量",
+      "workshop-reminder-budget",
+      "viewer",
+      {
+        "code": "SEED-09",
+        "at": 400
+      },
+      {
+        "seats": 2
+      }
+    ],
+    [
+      "排他层只处理首选试验",
+      "eligible-garden-trial",
+      "viewer",
+      {
+        "contact": "H-R8",
+        "at": 400,
+        "layer": "garden-weekly"
+      },
+      {
+        "trial": "TRIAL-A",
+        "excluded": [
+          "TRIAL-B"
+        ]
+      }
+    ],
+    [
+      "领取唯一家庭轮次提醒",
+      "claim-garden-contact",
+      "operator",
+      {
+        "contact": "H-R8",
+        "at": 400,
+        "layer": "garden-weekly"
+      },
+      {
+        "status": "claimed",
+        "arm": "variant"
+      }
+    ],
+    [
+      "值班台接收干扰上报",
+      "register-complaint-count",
+      "operator",
+      {
+        "code": "COUNT-8",
+        "trial": "TRIAL-A",
+        "source": "notifier-A",
+        "clock": 398,
+        "delivered": 20,
+        "duplicate_reports": 5,
+        "blocks": 3
+      },
+      {
+        "revision": 1
+      }
+    ],
+    [
+      "新回执显示熔断后的基线",
+      "claim-garden-contact",
+      "operator",
+      {
+        "contact": "H-R8",
+        "at": 400,
+        "layer": "garden-weekly"
+      },
+      {
+        "status": "already_claimed",
+        "arm": "baseline"
+      }
+    ]
+  ]
+}
